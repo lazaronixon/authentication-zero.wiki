@@ -6,10 +6,9 @@ gem "redis", "~> 4.0"
 gem "kredis"
 ```
 
-```
-bundle install
-rails kredis:install
-```
+`$ bundle install`
+
+`$ rails kredis:install`
 
 ```ruby
 class PasswordResetsController < ApplicationController
