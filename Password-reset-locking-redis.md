@@ -12,7 +12,7 @@ gem "kredis"
 
 ```ruby
 class PasswordResetsController < ApplicationController
-  skip_before_action :authenticate
+  ...
 
   before_action :require_locking, only: :create
 
