@@ -30,7 +30,7 @@ end
 ```ruby
 class PasswordResetLock
   def self.lock_on(ip_address, wait:, attempts:, &block)
-    counter = Kredis.counter("password_reset_lock_counter:#{ip_address}", expires_in: wait)
+    counter = Kredis.counter("password_reset_lock:#{ip_address}", expires_in: wait)
     counter.increment
 
     if counter.value > attempts
