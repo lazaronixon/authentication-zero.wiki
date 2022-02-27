@@ -1,15 +1,17 @@
 ```ruby
-class CreatePasswordResetLocks < ActiveRecord::Migration[7.0]
-  def change
-    create_table :password_reset_locks do |t|
-      t.string   :ip_address, null: false
-      t.integer  :attempts,   null: false, default: 0
+class PasswordResetsController < ApplicationController
+  skip_before_action :authenticate
 
-      t.datetime :locked_at
+  before_action :require_locking, only: :create
+
+  ...
+
+  private
+    def require_locking
+      PasswordResetLock.lock_on(request.remote_ip, wait: 1.hour, attempts: 10) do
+        redirect_to new_password_reset_path, alert: "You've exceeded the maximum number of attempts"
+      end
     end
-
-    add_index :password_reset_locks, :ip_address, unique: true
-  end
 end
 ```
 
@@ -31,18 +33,17 @@ end
 ```
 
 ```ruby
-class PasswordResetsController < ApplicationController
-  skip_before_action :authenticate
+class CreatePasswordResetLocks < ActiveRecord::Migration[7.0]
+  def change
+    create_table :password_reset_locks do |t|
+      t.string   :ip_address, null: false
+      t.integer  :attempts,   null: false, default: 0
 
-  before_action :require_locking, only: :create
-
-  ...
-
-  private
-    def require_locking
-      PasswordResetLock.lock_on(request.remote_ip, wait: 1.hour, attempts: 10) do
-        redirect_to new_password_reset_path, alert: "You've exceeded the maximum number of attempts"
-      end
+      t.datetime :locked_at
     end
+
+    add_index :password_reset_locks, :ip_address, unique: true
+  end
 end
 ```
+
